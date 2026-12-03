@@ -1,0 +1,61 @@
+community-discussion-forum/
+│
+├── apps/
+│   ├── web/
+│   │   ├── app/
+│   │   │   ├── chat/
+│   │   │   ├── post/[id]/
+│   │   │   ├── new-post/
+│   │   │   ├── login/
+│   │   │   ├── register/
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx
+│   │   │   └── globals.css
+│   │   ├── components/
+│   │   ├── lib/
+│   │   ├── public/
+│   │   ├── tests/
+│   │   ├── package.json
+│   │   ├── Dockerfile
+│   │   └── tailwind.config.ts
+│   │
+│   ├── api/
+│   │   ├── prisma/
+│   │   │   └── schema.prisma
+│   │   ├── src/
+│   │   │   ├── auth/
+│   │   │   ├── posts/
+│   │   │   ├── comments/
+│   │   │   ├── search/
+│   │   │   ├── notify/
+│   │   │   ├── moderation/
+│   │   │   ├── files/
+│   │   │   ├── jobs/
+│   │   │   ├── common/
+│   │   │   ├── prisma/
+│   │   │   ├── app.module.ts
+│   │   │   └── main.ts
+│   │   ├── test/
+│   │   ├── package.json
+│   │   └── Dockerfile
+│   │
+│   └── ws/
+│       ├── src/
+│       │   ├── server.ts
+│       │   ├── auth.ts
+│       │   ├── redis.ts
+│       │   └── webhooks.ts
+│       ├── package.json
+│       └── Dockerfile
+│
+├── infra/
+│   └── seed/
+│
+├── docs/
+│   ├── architecture.md
+│   └── requirements.md
+│
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
