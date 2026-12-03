@@ -1,0 +1,47 @@
+AI-Enabled-Community-Discussion-and-Real-Time-Collaboration-Platform/
+│
+├── apps/
+│   ├── api/
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma
+│   │   │   └── seed.ts
+│   │   ├── src/
+│   │   │   ├── auth/
+│   │   │   ├── posts/
+│   │   │   ├── comments/
+│   │   │   ├── notifications/
+│   │   │   ├── ai/
+│   │   │   ├── rooms/
+│   │   │   ├── prisma/
+│   │   │   ├── main.ts
+│   │   │   └── app.module.ts
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── nest-cli.json
+│   │
+│   ├── web/
+│   │   ├── src/app/
+│   │   │   ├── login/
+│   │   │   ├── register/
+│   │   │   ├── create-post/
+│   │   │   ├── chat/
+│   │   │   ├── globals.css
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   │
+│   └── ws/
+│       ├── src/server.ts
+│       ├── package.json
+│       └── tsconfig.json
+│
+├── docs/
+│   ├── requirements.md
+│   └── architecture.md
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── docker-compose.yml
+└── README.md
