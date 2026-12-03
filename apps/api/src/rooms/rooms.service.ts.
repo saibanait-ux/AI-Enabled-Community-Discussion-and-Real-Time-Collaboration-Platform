@@ -1,0 +1,68 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException
+} from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { RoomType } from "@prisma/client";
+
+@Injectable()
+export class RoomsService {
+  constructor(private prisma: PrismaService) {}
+
+  async list(userId: string) {
+    return this.prisma.room.findMany({
+      where: {
+        OR: [
+          { type: RoomType.CHANNEL },
+          { members: { some: { userId } } }
+        ]
+      },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        members: {
+          where: { userId },
+          select: { userId: true }
+        }
+      }
+    });
+  }
+
+  async join(roomId: string, userId: string) {
+    const room = await this.prisma.room.findUnique({
+      where: { id: roomId }
+    });
+
+    if (!room) throw new NotFoundException("Room not found");
+
+    if (room.type !== RoomType.CHANNEL) {
+      throw new ForbiddenException("Private room invitation required");
+    }
+
+    return this.prisma.roomMember.upsert({
+      where: {
+        roomId_userId: { roomId, userId }
+      },
+      update: {},
+      create: { roomId, userId }
+    });
+  }
+
+  async create(name: string, userId: string) {
+    return this.prisma.room.create({
+      data: {
+        name,
+        type: RoomType.CHANNEL,
+        creatorId: userId,
+        members: {
+          create: {
+            userId,
+            role: "OWNER"
+          }
+        }
+      }
+    });
+  }
+}
