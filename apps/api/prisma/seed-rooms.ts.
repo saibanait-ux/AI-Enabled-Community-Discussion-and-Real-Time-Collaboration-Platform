@@ -1,0 +1,49 @@
+
+import { PrismaClient, RoomType } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const admin = await prisma.user.findFirst({
+    where: { role: "ADMIN" }
+  });
+
+  if (!admin) {
+    console.log("Create an ADMIN account before running this seed.");
+    return;
+  }
+
+  const room = await prisma.room.upsert({
+    where: { conversationKey: "general-channel" },
+    update: {},
+    create: {
+      name: "general",
+      type: RoomType.CHANNEL,
+      conversationKey: "general-channel",
+      creatorId: admin.id
+    }
+  });
+
+  await prisma.roomMember.upsert({
+    where: {
+      roomId_userId: {
+        roomId: room.id,
+        userId: admin.id
+      }
+    },
+    update: {},
+    create: {
+      roomId: room.id,
+      userId: admin.id,
+      role: "OWNER"
+    }
+  });
+
+  console.log("General chat channel created.");
+}
+
+main()
+  .catch(console.error)
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
