@@ -1,0 +1,4 @@
+@Get("search")
+search(@Query("q") q = "") {
+  return this.service.searchPosts(q);
+}
