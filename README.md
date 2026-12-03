@@ -45,6 +45,28 @@ AI-Enabled-Community-Platform/
 ├── .gitignore
 └── README.md
 
+
+## 📸 Project Screenshots
+
+### GitHub Repository Preview
+![GitHub Repository](github-repository-preview.png)
+
+### Project Banner
+![Project Banner](01-project-banner.png)
+
+### Features Overview
+![Project Features](02-project-features(1).png)
+
+### Login Interface
+![Login Screen](03-login-screen(1).png)
+
+### Community Chat
+![Community Chat](04-community-chat(1).png)
+
+### Analytics Dashboard
+![Analytics Dashboard](05-analytics-dashboard(1).png)
+
+
 ⚙️ Setup Instructions
 
 1. Clone the repository
