@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MOD
+  MEMBER
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+enum RoomType {
+  CHANNEL
+  DM
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+}
+
+enum FlagStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RoomMemberRole {
+  OWNER
+  MEMBER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String?
+  email        String   @unique
+  passwordHash String
+  avatarUrl    String?
+  role         Role     @default(MEMBER)
+  isBanned     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  posts        Post[]
+  comments     Comment[]
+  votes        Vote[]
+  bookmarks    Bookmark[]
+  createdRooms Room[]   @relation("RoomCreator")
+  roomMembers  RoomMember[]
+  messages     Message[]
+  notifications Notification[]
+  reportedFlags Flag[]  @relation("FlagReporter")
+  reviewedFlags Flag[]  @relation("FlagReviewer")
+  uploadedFiles FileAsset[]
+  webhooks     Webhook[]
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  posts Post[]
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  posts Post[] @relation("PostTags")
+}
+
+model Post {
+  id                String   @id @default(uuid())
+  title             String
+  contentMd         String   @db.Text
+  aiSummary         String?  @db.Text
+  aiModerationLabel String?
+  aiModerationScore Float?
+  isPinned          Boolean  @default(false)
+  isLocked          Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  authorId   String
+  categoryId String?
+
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags     Tag[]     @relation("PostTags")
+  comments Comment[]
+  votes    Vote[]
+  bookmarks Bookmark[]
+  flags    Flag[]
+  files    FileAsset[]
+
+  @@index([authorId, createdAt])
+  @@index([categoryId, createdAt])
+  @@index([createdAt])
+}
+
+model Comment {
+  id                String   @id @default(uuid())
+  content           String   @db.Text
+  aiModerationLabel String?
+  aiModerationScore Float?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  authorId String
+  postId   String
+  parentId String?
+
+  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+  votes   Vote[]
+  flags   Flag[]
+  files   FileAsset[]
+
+  @@index([postId, createdAt])
+  @@index([authorId])
+  @@index([parentId])
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  type      VoteType
+  createdAt DateTime @default(now())
+
+  userId    String
+  postId    String?
+  commentId String?
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([postId])
+  @@index([commentId])
+}
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  postId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
+
+model Room {
+  id              String   @id @default(uuid())
+  name            String?
+  type            RoomType @default(CHANNEL)
+  conversationKey String?  @unique
+  createdAt       DateTime @default(now())
+
+  creatorId String
+  creator   User @relation("RoomCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  members  RoomMember[]
+  messages Message[]
+
+  @@index([type])
+}
+
+model RoomMember {
+  id       String          @id @default(uuid())
+  role     RoomMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
+
+  roomId String
+  userId String
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id        String      @id @default(uuid())
+  content   String      @db.Text
+  type      MessageType @default(TEXT)
+  editedAt  DateTime?
+  deletedAt DateTime?
+  createdAt DateTime    @default(now())
+
+  roomId String
+  userId String
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files FileAsset[]
+
+  @@index([roomId, createdAt])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  kind      String
+  payload   Json
+  seen      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, seen, createdAt])
+}
+
+model Flag {
+  id         String     @id @default(uuid())
+  reason     String
+  status     FlagStatus @default(PENDING)
+  createdAt  DateTime   @default(now())
+  reviewedAt DateTime?
+
+  reporterId  String
+  reviewerId  String?
+  postId      String?
+  commentId   String?
+
+  reporter User     @relation("FlagReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reviewer User?    @relation("FlagReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  post     Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment  Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([reporterId])
+}
+
+model FileAsset {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+
+  uploaderId String
+  postId     String?
+  commentId  String?
+  messageId  String?
+
+  uploader User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  post     Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment  Comment?  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  message  Message?  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([uploaderId])
+}
+
+model Webhook {
+  id        String   @id @default(uuid())
+  url       String
+  events    String[]
+  secret    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, active])
+}
