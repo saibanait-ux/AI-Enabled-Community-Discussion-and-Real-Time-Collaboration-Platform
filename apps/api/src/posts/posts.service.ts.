@@ -1,0 +1,33 @@
+async searchPosts(q: string) {
+  const query = q.trim();
+
+  if (!query) return [];
+
+  return this.prisma.post.findMany({
+    where: {
+      OR: [
+        {
+          title: {
+            contains: query,
+            mode: "insensitive"
+          }
+        },
+        {
+          contentMd: {
+            contains: query,
+            mode: "insensitive"
+          }
+        }
+      ]
+    },
+    include: {
+      author: {
+        select: { id: true, name: true }
+      },
+      category: true,
+      tags: true
+    },
+    take: 25,
+    orderBy: { createdAt: "desc" }
+  });
+}
